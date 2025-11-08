@@ -1,0 +1,94 @@
+
+  display:inline-block;
+  margin-top:16px;
+  padding:10px 14px;
+  border:1px dashed rgba(255,255,255,.2);
+  border-radius:10px;
+  background:rgba(255,255,255,.05);
+  font-size:12px;
+  color:#e0cfff;
+  word-break:break-all;
+}
+.meta{
+  margin-top:18px;
+  font-size:12px;
+  color:var(--muted);
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main class="wrap" role="main">
+  <div class="logo">💜 TotoTalk</div>
+  <div class="badge">🔒 이동 전 보안 확인 중</div>
+  <h1>공식 토토톡(TotoTalk.net) 페이지로 이동합니다.</h1>
+  <p class="lead">아래 버튼을 눌러 새 탭에서 안전하게 토토톡으로 이동하세요.</p>
+
+  <a id="goBtn" class="btn"
+     href="#"
+     rel="nofollow noopener noreferrer"
+     target="_blank"
+     data-href="https://tototalk.net/">
+     💜 토토톡 입장하기
+  </a>
+
+  <div id="preview" class="url-preview"></div>
+  <p class="meta">※ 현재 페이지 정보는 목적지에 전달되지 않습니다.</p>
+
+  <noscript>
+    <p class="meta">자바스크립트가 비활성화되어 있습니다. 아래 링크를 직접 눌러 이동하세요.</p>
+    <p><a href="https://tototalk.net/" target="_blank" rel="nofollow noopener noreferrer">https://tototalk.net/</a></p>
+  </noscript>
+</main>
+
+<script>
+// URL 파라미터 기반 링크 변경
+(function(){
+  const btn=document.getElementById('goBtn');
+  const prev=document.getElementById('preview');
+  const params=new URLSearchParams(location.search);
+  const raw=params.get('to')||params.get('u')||'';
+  const isAbs=u=>/^https?:\/\//i.test(u);
+  let dest=btn.dataset.href;
+  if(raw && isAbs(raw)){
+    try{dest=new URL(raw).toString();}catch(e){}
+  }
+  btn.href=dest;
+  prev.textContent=dest;
+})();
+
+// 보라색 입자 애니메이션
+const c=document.getElementById('bg');
+const ctx=c.getContext('2d');
+let w,h,particles=[];
+function resize(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;}
+window.addEventListener('resize',resize);resize();
+class Particle{
+  constructor(){
+    this.x=Math.random()*w;
+    this.y=Math.random()*h;
+    this.r=Math.random()*2+0.8;
+    this.vx=(Math.random()-.5)*0.4;
+    this.vy=(Math.random()-.5)*0.4;
+    this.alpha=Math.random()*0.6+0.2;
+  }
+  move(){
+    this.x+=this.vx;this.y+=this.vy;
+    if(this.x<0||this.x>w)this.vx*=-1;
+    if(this.y<0||this.y>h)this.vy*=-1;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(200,120,255,${this.alpha})`;
+    ctx.fill();
+  }
+}
+for(let i=0;i<140;i++)particles.push(new Particle());
+function animate(){
+  ctx.clearRect(0,0,w,h);
+  particles.forEach(p=>{p.move();p.draw();});
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
